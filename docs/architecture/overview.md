@@ -1,0 +1,115 @@
+# Application architecture
+
+## 1. Architectural goals
+
+Use one Rust crate with clear internal modules. Avoid a separate Cargo crate for each feature until a concrete reuse or build-boundary need appears. Keep the application responsive, isolate feature failures, and make operating-system integration replaceable/testable behind narrow interfaces.
+
+The first repository task is only a compilable scaffold. The application shell and shared runtime are introduced in T-002; measurement engines arrive in later tasks.
+
+## 2. Target module layout
+
+The layout below is the intended direction, not a requirement to create empty files prematurely. T-001 establishes a minimal skeleton; each task adds modules when it owns them.
+
+```text
+src/
+  main.rs
+  app.rs
+  ui/
+    mod.rs
+    navigation.rs
+    dashboard.rs
+    components/
+      mod.rs
+      charts.rs
+  features/
+    mod.rs
+    ping/
+      mod.rs
+      engine.rs
+      models.rs
+      view.rs
+    speedtest/
+      mod.rs
+      engine.rs
+      download.rs
+      upload.rs
+      models.rs
+      view.rs
+    dns/
+      mod.rs
+      resolver.rs
+      records.rs
+      view.rs
+    traffic/
+      mod.rs
+      connections.rs
+      processes.rs
+      counters.rs
+      view.rs
+  platform/
+    mod.rs
+    windows/
+      mod.rs
+      network.rs
+      processes.rs
+      traffic.rs
+  shared/
+    mod.rs
+    events.rs
+    models.rs
+    errors.rs
+```
+
+Responsibilities:
+
+- `main.rs`: process entry point and runtime startup only.
+- `app.rs`: owns application state and composes navigation, feature views, and shared event delivery.
+- `ui/`: rendering, input, navigation, and display formatting. It does not issue network probes, perform HTTP transfers, query DNS, or call blocking Windows APIs directly.
+- `features/<name>/`: one feature's models, engine orchestration, and presentation adapter. Feature modules do not reach into another feature's private state.
+- `platform/windows/`: Windows-specific API calls and conversions. Keep raw OS handles/types out of UI-facing models where practical.
+- `shared/`: small cross-feature message, error, and presentation-safe model types. Do not turn it into a catch-all business-logic module.
+
+## 3. Runtime and data flow
+
+```mermaid
+flowchart LR
+    UI[UI and App State] -->|commands / configuration| Feature[Feature Controller]
+    Feature -->|start, stop, update| Engine[Feature Engine]
+    Engine -->|OS-specific operation| Platform[Windows Adapter]
+    Platform --> Engine
+    Engine -->|timestamped results / state / errors| Events[Shared Event Channel]
+    Events --> UI
+```
+
+- Each feature owns its measurement engine and lifecycle. The UI sends commands and renders received state; it never waits synchronously for a measurement.
+- Use asynchronous tasks or dedicated workers only where the operation warrants them. Do not introduce a global async runtime merely to support empty scaffold modules.
+- Deliver measurements, status changes, and errors through bounded or otherwise back-pressured channels. A producer must not accumulate unlimited UI events when rendering is slow.
+- Attach timestamps and an explicit state to samples. The UI can then mark a result stale instead of presenting old data as live.
+- A feature must provide an explicit stop/cancel path. Closing a view or stopping a test must not block the UI while work is being joined.
+- Errors are scoped to the owning feature/target. One failed host or resolver must not terminate another target's work.
+
+## 4. State and memory
+
+- Persist no measurement history in the first planned release.
+- Store graph samples and rolling statistics in bounded in-memory buffers. Define limits per feature when its task fixes sample cadence and display window.
+- Keep target lists and simple view state in memory for the initial release unless a later approved task defines settings persistence.
+- Do not retain response bodies or transferred test payloads beyond what is needed to count bytes and update the rolling rate.
+
+## 5. Windows integration
+
+- Windows is the product target; Windows-specific behavior belongs behind `platform/windows/` adapters.
+- Document API limitations, permissions, and failure mappings at the adapter boundary.
+- Process names can be unavailable because a process exits during enumeration or access is denied. Preserve the PID/connection row where possible and expose an unavailable-name state.
+- Traffic enumeration and per-process byte accounting are separate adapters and separate acceptance criteria.
+- Avoid shelling out to `ping`, `netstat`, or other command-line utilities as the primary engine unless a task records a specific compatibility reason and tests the parsing/failure behavior.
+
+## 6. UI behavior
+
+- Keep the main window responsive while every engine is idle, running, stopping, timing out, or failing.
+- Show module-level status (`Ready`, `Running`, `Stopping`, `Error`, as appropriate) and per-target result state.
+- Do not use example values in production views. A preview/mock view must be visibly labelled as sample data.
+- Use a shared chart presentation component only after at least one real feature needs it; do not introduce abstraction for hypothetical future chart types.
+
+## 7. Failure boundaries
+
+Each feature should convert OS/network/library failures into a feature-owned error state with enough context for the UI and logs. Avoid panics for expected conditions such as timeouts, missing interfaces, inaccessible process metadata, malformed user input, or remote-service errors. A fatal application startup error may stop the process; an analyzer error should not.

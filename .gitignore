@@ -1,0 +1,15 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local-only agent work orders
+.local/tasks/
+
+# Rust build output
+/target/
+
+# Local logs and editor state
+*.log
+.vscode/
+.idea/

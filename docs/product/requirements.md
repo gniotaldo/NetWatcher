@@ -1,0 +1,106 @@
+# Product requirements
+
+## 1. Product goal
+
+NetWatcher is a fast, responsive native desktop application for inspecting network quality and activity on Windows 10 and Windows 11. It is written in Rust and has no browser-based interface or Electron runtime.
+
+The product should show current information with low system overhead. Its functional modules are independent from one another but share a small application core. A failure in one analyzer must not take down the others or freeze the interface.
+
+## 2. Product principles
+
+- Prefer current measurements over long-term historical reporting.
+- Keep charts and rolling measurement data in bounded memory. Do not introduce a database for the planned first release.
+- Keep configuration small. Do not add scheduling or background automation unless a later product decision explicitly approves it.
+- Do not show sample or synthetic values as live measurements. Mock data may appear only in an explicitly labelled design/demo context.
+- A stopped or failed analyzer must have a visible state; do not leave stale values looking current.
+- Show timeouts and errors as states, not as zero latency or zero traffic.
+- Do not claim capabilities that the selected Windows API cannot provide. In particular, connection tables are not per-process byte counters.
+
+## 3. Target and interface
+
+- OS: Windows 10/11 desktop.
+- Implementation language: Rust.
+- UI: native desktop UI. The POC proposes `egui` with `eframe`; see the technology document and T-002.
+- Navigation: one main window with a side navigation area and a dashboard/overview.
+- The dashboard may summarize Ping Monitor and Speed Test, and show DNS Analyzer and Traffic Analyzer as ready/idle modules until implemented.
+- The supplied dashboard mock is visual guidance only. Its example readings must not be presented as measured data.
+
+## 4. Planned modules
+
+### 4.1 Ping Monitor — MVP
+
+Monitor several IP addresses or domain names at the same time.
+
+Required behavior:
+
+- Include initial targets for the local router, Cloudflare `1.1.1.1`, and Google `8.8.8.8`. Router discovery and failure behavior must be specified by T-003; do not silently substitute an unrelated host.
+- Allow a user to add and remove monitored targets during a session.
+- Show current RTT, minimum RTT, maximum RTT, average RTT, jitter, and packet loss.
+- Maintain a live RTT graph with a bounded in-memory sample window.
+- Show timeouts distinctly and keep unavailable values unavailable rather than converting them to zero.
+- Support concurrent targets without making the UI wait for probes.
+- Keep the initial configuration and sample window in memory. There is no measurement database in the planned scope.
+
+T-003 must define and test the calculation window and jitter formula before presenting the metrics as authoritative. These calculations must be consistent across the cards and chart.
+
+### 4.2 Speed Test — MVP
+
+Provide Download and Upload modes. A test has no forced duration and remains active until the user stops it or an error occurs.
+
+Required behavior:
+
+- Continuously transfer data and show current throughput calculated over a configurable rolling window. The initial window default is five seconds.
+- Display a live throughput graph and the total number of bytes transferred.
+- Allow the user to stop and resume a download test; provide clear start/stop behavior for upload as well.
+- Measure baseline latency before transfer and latency while transfer is active, labelled separately for download and upload.
+- Keep only the rolling data required for the graph and rate calculation; no historical database.
+- Use an endpoint/protocol designed for sustained transfers. Repeatedly fetching small files must not be described as a continuous speed test.
+
+No transfer service/provider is selected yet. T-004 is a discovery and decision task that must compare viable endpoint/protocol choices, terms of use, privacy, availability, sustained-transfer behavior, and upload support. T-005 implements only the selected, documented contract. Until that decision is made, do not hard-code an unapproved third-party endpoint.
+
+### 4.3 DNS Analyzer — later milestone
+
+Query a user-specified domain through multiple DNS resolvers and compare the results.
+
+Required behavior:
+
+- Offer system/ISP DNS, Google DNS, Cloudflare DNS, Quad9, and a user-supplied resolver.
+- Support queries for A, AAAA, CNAME, MX, NS, and TXT records.
+- Display returned records, resolver response time, and a clear success, error, or timeout state.
+- Compare whether the requested domain resolves through each selected resolver.
+- Keep queries independent so a timeout from one resolver does not block other results.
+
+T-006 defines how the system resolver is represented on Windows and how DNS-over-UDP/TCP or encrypted resolver transports are handled. Do not imply encrypted DNS support unless implemented and tested.
+
+### 4.4 Traffic Analyzer — later milestone
+
+Show active TCP connections and UDP endpoints with process attribution where Windows exposes it.
+
+Required behavior:
+
+- Display local and remote addresses and ports; show TCP connection state where applicable.
+- Display owning process PID and process name when available. Handle inaccessible/exited processes without failing the whole view.
+- Filter by process name, IP address, and port. Support sorting by process and connection count.
+- Refresh data without blocking the UI and make refresh/stale/error states visible.
+- Treat per-process upload/download byte counters as a separate capability from connection enumeration.
+
+Windows IP Helper connection tables can provide connection information but do not provide reliable per-process byte totals. Per-process transfer accounting requires a separately designed ETW or Windows Filtering Platform integration. T-008 is explicitly a discovery/implementation gate; do not infer byte counts from connection rows.
+
+## 5. Explicit non-goals for the planned release
+
+- Wi-Fi Inspector.
+- Traceroute.
+- Long-term measurement history or a local database.
+- Automatic schedules or unattended recurring tests.
+- Router integrations.
+- A separate Gaming Monitor.
+- A web application or Electron shell.
+- Per-process bandwidth claims based only on IP Helper connection tables.
+
+## 6. Product acceptance principles
+
+- Values must identify their units and their measurement state.
+- Rolling metrics must use bounded memory and have documented calculation semantics.
+- A blocked endpoint, DNS resolver, host, or Windows API must not freeze unrelated modules or the UI.
+- Failure, permission denial, timeout, unsupported capability, and idle states must be distinguishable.
+- Feature acceptance tests are defined in the task breakdown and refined in each implementation task before code is written.
