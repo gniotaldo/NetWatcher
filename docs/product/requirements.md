@@ -22,7 +22,7 @@ The product should show current information with low system overhead. Its functi
 - Implementation language: Rust.
 - UI: native desktop UI. The POC proposes `egui` with `eframe`; see the technology document and T-002.
 - Navigation: one main window with a side navigation area and a dashboard/overview.
-- The dashboard may summarize Ping Monitor and Speed Test, and show DNS Analyzer and Traffic Analyzer as ready/idle modules until implemented.
+- Until a feature is implemented, the dashboard and its page must show it as `Planned`; after implementation, an idle engine may show `Ready`.
 - The supplied dashboard mock is visual guidance only. Its example readings must not be presented as measured data.
 
 ## 4. Planned modules

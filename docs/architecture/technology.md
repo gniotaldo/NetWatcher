@@ -10,17 +10,18 @@ This document separates product decisions from library candidates. A library app
 | Edition | Rust 2024 | Use a current stable edition; record the concrete compiler via the repository toolchain policy |
 | Package shape | One Cargo package/crate initially | Features are separate Rust modules, not separate crates |
 | OS target | Windows 10 and 11 | POC target; Windows APIs are isolated behind adapters |
-| UI direction | Native `egui` with `eframe` | Selected direction from the POC; introduce with T-002, not in the no-function T-001 scaffold |
+| UI direction | Native `egui` with `eframe` 0.37 | Introduced in T-002; only Windows desktop features are enabled |
+| Minimum Rust | 1.95 | Required by `eframe` 0.37; CI follows stable |
 | Persistence | None for measurement history | Charts and rolling calculations use bounded memory |
 | UI language | English first | Add a separate Polish translation file only when requested |
 
-The Rust 2024 edition is stable. The official `eframe` project describes native support for Windows as well as other desktop targets: [Rust release notes](https://doc.rust-lang.org/stable/releases.html), [eframe README](https://github.com/emilk/egui/blob/main/crates/eframe/README.md).
+The Rust 2024 edition is stable. `eframe` 0.37 requires Rust 1.95 and supports native Windows apps. Its default renderer is `wgpu`; this project enables only the `glow` renderer for the Windows desktop shell and defers renderer performance review to stabilization. See [eframe 0.37 release notes](https://github.com/emilk/egui/blob/0.37.0/crates/eframe/CHANGELOG.md), [eframe 0.37 manifest](https://github.com/emilk/egui/blob/0.37.0/crates/eframe/Cargo.toml), and [native usage](https://github.com/emilk/egui/blob/0.37.0/crates/eframe/README.md).
 
 ## 2. POC dependency candidates
 
 | Candidate | Intended use | Add when |
 | --- | --- | --- |
-| `eframe` / `egui` | Native window and UI | T-002 desktop shell |
+| `eframe` / `egui` 0.37 | Native window and UI; `glow` renderer, accessibility, clipboard, links, and bundled default fonts | Added in T-002; defer charts and persistence dependencies |
 | `egui_plot` | Live chart widgets | First chart task that validates it meets interaction/performance needs |
 | `tokio` | Async task runtime, if the selected engine requires it | A feature task demonstrates the need; do not add for scaffold alone |
 | `reqwest` | HTTP transfer client | T-005, if selected speed-test protocol uses HTTP |

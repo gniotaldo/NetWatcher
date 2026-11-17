@@ -1,0 +1,24 @@
+use crate::app::AppPage;
+use crate::shared::models::FeatureStatus;
+use eframe::egui;
+
+pub(crate) fn show(ui: &mut egui::Ui) {
+    ui.heading("Network overview");
+    ui.label("NetWatcher desktop shell is ready. Network analyzers are planned for later tasks.");
+    ui.add_space(16.0);
+    ui.separator();
+    ui.add_space(12.0);
+    ui.heading("Modules");
+    ui.add_space(8.0);
+
+    ui.columns(2, |columns| {
+        for (index, page) in AppPage::FEATURES.into_iter().enumerate() {
+            columns[index % 2].group(|ui| {
+                ui.heading(page.title());
+                ui.label(page.summary());
+                ui.add_space(4.0);
+                ui.weak(FeatureStatus::Planned.label());
+            });
+        }
+    });
+}

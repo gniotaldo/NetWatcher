@@ -2,7 +2,7 @@
 
 NetWatcher is a planned native desktop application for Windows 10 and 11. It will provide live network diagnostics and traffic visibility, with a focus on responsiveness, low system overhead, and clear separation between the UI and measurement engines.
 
-The repository is currently at the project-bootstrap stage. The first implementation task creates the Rust package and repository workflow; it deliberately does not implement monitoring features or a GUI. The complete product scope, architecture, task sequence, and agent workflow are documented in [`docs/README.md`](docs/README.md).
+The repository is in its desktop-shell stage. The Rust crate and CI are in place, and the current task adds the native window and navigation without network-monitoring behavior. The complete product scope, architecture, task sequence, and agent workflow are documented in [`docs/README.md`](docs/README.md).
 
 ## Project status
 
@@ -10,7 +10,17 @@ The repository is currently at the project-bootstrap stage. The first implementa
 - Target: Windows 10/11 desktop.
 - Planned UI: native Rust GUI based on `egui`/`eframe`.
 - Initial crate: one Rust package with feature modules; no separate crate per feature.
-- Current scope: documentation and the first scaffold task are defined; feature work follows the roadmap.
+- Current scope: desktop shell and planned feature pages; network features follow the roadmap.
+
+## Build and run
+
+Prerequisites: Rust 1.95 or later on the stable channel, plus the Visual C++ build tools and Windows SDK for the `x86_64-pc-windows-msvc` target.
+
+```powershell
+cargo run --locked
+```
+
+To build without launching, run `cargo build --locked`; the executable is `target\\debug\\netwatcher.exe`. For an optimized build and launch, use `cargo run --release --locked` (the executable is `target\\release\\netwatcher.exe`).
 
 ## Start here
 

@@ -9,7 +9,7 @@ Deliver the complete NetWatcher product in the POC: a native desktop dashboard, 
 | Milestone | Tasks | Outcome |
 | --- | --- | --- |
 | M0 — Repository foundation | T-001 | Reproducible Rust crate scaffold, agent documentation, local task workflow, GitHub CI and PR conventions; no user-facing functionality |
-| M1 — Desktop foundation | T-002 | Native window, navigation, idle module views, shared app state/event conventions, responsive lifecycle |
+| M1 — Desktop foundation | T-002 | Native window, navigation, planned module views, shared page/status models; event transport arrives with T-003 |
 | M2 — MVP: Ping Monitor | T-003 | Concurrent host monitoring, live RTT/statistics/loss, bounded graph, host add/remove |
 | M3 — MVP: Speed Test | T-004, T-005 | Approved sustained-transfer contract, download/upload modes, rolling throughput, transferred bytes, latency measurements |
 | M4 — DNS Analyzer | T-006 | Resolver comparison, selected record types, response/error/timeout display |
