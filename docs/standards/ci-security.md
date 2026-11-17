@@ -23,7 +23,7 @@ Add only checks that the project can maintain reliably. Do not make public-netwo
 
 - At the time this document was written, the supported baseline is `gitleaks/gitleaks-action@v3` and `actions/checkout@v6`. Gitleaks Action v3 uses Node 24; v2 stopped working on GitHub-hosted runners after Node 20 removal in September 2026. Review supported action releases when updating the workflow. [Official Gitleaks Action release notes](https://github.com/gitleaks/gitleaks-action/releases)
 - Use pinned released action versions and review major-version updates; do not use an unreviewed `main`/`master` ref.
-- Give workflows the minimum GitHub token permissions. For secret scanning, disable automatic PR comments (`GITLEAKS_ENABLE_COMMENTS: "false"`) unless the owner explicitly chooses to grant the additional PR-write permission. The action documents comments as enabled by default and controlled by this setting. [Gitleaks Action README](https://github.com/gitleaks/gitleaks-action/blob/master/README.md)
+- Give workflows the minimum GitHub token permissions. Pass the automatic `GITHUB_TOKEN` to Gitleaks with `contents: read` and `pull-requests: read`; disable automatic PR comments (`GITLEAKS_ENABLE_COMMENTS: "false"`) so the scan does not need PR-write permission. The action documents the token requirement and comment setting. [Gitleaks Action README](https://github.com/gitleaks/gitleaks-action/blob/master/README.md)
 - The repository is owned by a personal GitHub account; do not add an organization-only Gitleaks license secret unless account ownership changes and the action requires it.
 
 ## 2. Main branch and PR policy
