@@ -74,11 +74,16 @@ impl eframe::App for NetWatcherApp {
         egui::Panel::left("main_navigation")
             .default_size(210.0)
             .resizable(false)
-            .show_inside(ui, |ui| navigation::show(ui, &mut self.selected_page));
+            .show(ui, |ui| navigation::show(ui, &mut self.selected_page));
 
-        egui::CentralPanel::default().show_inside(ui, |ui| match self.selected_page {
-            AppPage::Dashboard => dashboard::show(ui),
-            page => feature_page::show(ui, page, FeatureStatus::Planned),
+        egui::CentralPanel::default().show(ui, |ui| match self.selected_page.feature_id() {
+            Some(feature_id) => feature_page::show(
+                ui,
+                feature_id,
+                self.selected_page.summary(),
+                FeatureStatus::Planned,
+            ),
+            None => dashboard::show(ui),
         });
     }
 }
