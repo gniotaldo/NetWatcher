@@ -47,29 +47,30 @@ Run `cargo fmt --all -- --check`, `cargo check --locked`, and `cargo test --lock
 
 ### Goal
 
-Introduce the native application window and the smallest shared foundation needed by real features, without implementing measurement behavior.
+Introduce the native application window, navigation, and shared feature identity/status models without implementing measurement behavior.
 
 ### Steps
 
 1. Add `eframe`/`egui` with only the renderer/features needed for the Windows desktop target.
 2. Create the app shell with the NetWatcher title, side navigation, and pages for Dashboard, Ping Monitor, Speed Test, DNS Analyzer, and Traffic Analyzer.
-3. Show explicit `Ready`/idle placeholders on unimplemented pages; do not populate metric cards with fake live readings.
-4. Define the app-level command/event path, feature status representation, timestamped result envelope, and error presentation needed by T-003 onward.
-5. Define start/stop/cancel ownership and ensure the UI event loop does not await blocking feature work.
+3. Show explicit `Planned` placeholders on unimplemented pages; reserve `Ready` for an implemented feature that is currently idle. Do not populate metric cards with fake live readings.
+4. Define app navigation state and the shared feature identity/status representation used for `Planned`, `Ready`, `Running`, `Stopping`, and `Error` states.
+5. Keep the shell free of idle workers and unused channels. T-003 defines the first timestamped measurement envelope and bounded event transport alongside the first real engine; later features reuse it.
 6. Add a shared chart component only if its actual requirements are clear from the Ping/Speed tasks; otherwise defer it until T-003/T-005.
-7. Update architecture docs with any concrete type/channel decisions made during implementation.
+7. Update architecture docs with concrete event/channel and lifecycle decisions as they are implemented by the feature tasks.
 
 ### Acceptance criteria
 
 - `cargo run` opens a native NetWatcher window on Windows 10/11.
 - Navigation works and all not-yet-implemented modules are visibly idle/ready.
 - There are no network calls, sample metrics, or measurement threads.
-- A UI repaint remains responsive while app state/events are updated; cancellation design is documented and testable.
+- UI code only renders and updates local navigation state; it starts no background work and makes no blocking calls.
+- Shared status models distinguish planned, ready, running, stopping, and error states.
 - Window startup errors are reported cleanly, not hidden behind a panic.
 
 ### Validation
 
-Run formatting, locked build/check, and tests. Smoke-test navigation and window close/start behavior on Windows 10 and 11. Add tests for pure app state/event transitions where practical; do not write brittle pixel-only tests for the initial shell.
+Run formatting, locked build/check, and tests. Smoke-test navigation and window close/start behavior on Windows 10 and 11. Add deterministic tests for default page and feature navigation mapping; do not write brittle pixel-only tests for the initial shell.
 
 ---
 

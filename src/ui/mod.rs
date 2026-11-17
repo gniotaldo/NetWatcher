@@ -1,1 +1,3 @@
-//! Native UI modules are introduced in task T-002.
+pub(crate) mod dashboard;
+pub(crate) mod feature_page;
+pub(crate) mod navigation;

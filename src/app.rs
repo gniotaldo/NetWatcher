@@ -1,1 +1,113 @@
-//! Application composition is introduced in task T-002.
+use crate::shared::models::{FeatureId, FeatureStatus};
+use crate::ui::{dashboard, feature_page, navigation};
+use eframe::egui;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum AppPage {
+    Dashboard,
+    PingMonitor,
+    SpeedTest,
+    DnsAnalyzer,
+    TrafficAnalyzer,
+}
+
+impl Default for AppPage {
+    fn default() -> Self {
+        Self::Dashboard
+    }
+}
+
+impl AppPage {
+    pub(crate) const NAV_ITEMS: [Self; 5] = [
+        Self::Dashboard,
+        Self::PingMonitor,
+        Self::SpeedTest,
+        Self::DnsAnalyzer,
+        Self::TrafficAnalyzer,
+    ];
+
+    pub(crate) const FEATURES: [Self; 4] = [
+        Self::PingMonitor,
+        Self::SpeedTest,
+        Self::DnsAnalyzer,
+        Self::TrafficAnalyzer,
+    ];
+
+    pub(crate) const fn title(self) -> &'static str {
+        match self {
+            Self::Dashboard => "Dashboard",
+            Self::PingMonitor => "Ping Monitor",
+            Self::SpeedTest => "Speed Test",
+            Self::DnsAnalyzer => "DNS Analyzer",
+            Self::TrafficAnalyzer => "Traffic Analyzer",
+        }
+    }
+
+    pub(crate) const fn summary(self) -> &'static str {
+        match self {
+            Self::Dashboard => "Network overview",
+            Self::PingMonitor => "Monitor latency, jitter, and packet loss.",
+            Self::SpeedTest => "Measure download and upload throughput.",
+            Self::DnsAnalyzer => "Compare DNS resolvers and records.",
+            Self::TrafficAnalyzer => "Inspect active connections and process usage.",
+        }
+    }
+
+    pub(crate) const fn feature_id(self) -> Option<FeatureId> {
+        match self {
+            Self::Dashboard => None,
+            Self::PingMonitor => Some(FeatureId::Ping),
+            Self::SpeedTest => Some(FeatureId::SpeedTest),
+            Self::DnsAnalyzer => Some(FeatureId::Dns),
+            Self::TrafficAnalyzer => Some(FeatureId::Traffic),
+        }
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct NetWatcherApp {
+    selected_page: AppPage,
+}
+
+impl eframe::App for NetWatcherApp {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        egui::Panel::left("main_navigation")
+            .default_size(210.0)
+            .resizable(false)
+            .show_inside(ui, |ui| navigation::show(ui, &mut self.selected_page));
+
+        egui::CentralPanel::default().show_inside(ui, |ui| match self.selected_page {
+            AppPage::Dashboard => dashboard::show(ui),
+            page => feature_page::show(ui, page, FeatureStatus::Planned),
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AppPage, NetWatcherApp};
+    use crate::shared::models::FeatureId;
+
+    #[test]
+    fn application_opens_on_dashboard() {
+        assert_eq!(NetWatcherApp::default().selected_page, AppPage::Dashboard);
+    }
+
+    #[test]
+    fn navigation_contains_each_planned_feature_once() {
+        let feature_pages: Vec<_> = AppPage::NAV_ITEMS
+            .into_iter()
+            .filter_map(AppPage::feature_id)
+            .collect();
+
+        assert_eq!(
+            feature_pages,
+            vec![
+                FeatureId::Ping,
+                FeatureId::SpeedTest,
+                FeatureId::Dns,
+                FeatureId::Traffic,
+            ]
+        );
+    }
+}

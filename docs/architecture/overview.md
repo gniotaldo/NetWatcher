@@ -4,7 +4,7 @@
 
 Use one Rust crate with clear internal modules. Avoid a separate Cargo crate for each feature until a concrete reuse or build-boundary need appears. Keep the application responsive, isolate feature failures, and make operating-system integration replaceable/testable behind narrow interfaces.
 
-The first repository task is only a compilable scaffold. The application shell and shared runtime are introduced in T-002; measurement engines arrive in later tasks.
+The first repository task is only a compilable scaffold. T-002 adds the application shell and shared feature identity/status models. The timestamped measurement envelope and bounded event transport are introduced with the first real engine in T-003, avoiding unused workers/channels in an otherwise idle app.
 
 ## 2. Target module layout
 
@@ -18,6 +18,7 @@ src/
     mod.rs
     navigation.rs
     dashboard.rs
+    feature_page.rs
     components/
       mod.rs
       charts.rs
