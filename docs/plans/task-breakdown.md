@@ -84,14 +84,14 @@ Implement concurrent host monitoring, correct rolling statistics, timeout visibi
 
 ### Steps
 
-1. Before coding, specify probe cadence, timeout, result states, rolling sample/time window, jitter formula, packet-loss calculation, and stale-data behavior in the task notes/docs.
-2. Select a Windows-compatible ICMP mechanism. Keep OS calls behind the Windows adapter; do not parse localized command-line output as the engine protocol.
-3. Implement a feature-owned engine that can start/stop probes for multiple IPs or hostnames independently and report timestamped results/errors.
-4. Add initial targets for the local router, `1.1.1.1`, and `8.8.8.8`; define discovery failure behavior for the router.
-5. Add session-level add/remove target controls and validate invalid/duplicate inputs without crashing the view.
-6. Implement current/min/max/average RTT, jitter, packet-loss, timeout, and stale states from the documented sample window.
-7. Render a bounded live chart and clear units/status for each host.
-8. Add deterministic calculation/unit tests and adapter/timeout integration coverage with controllable fake results.
+1. Specify probe cadence (one second), reply timeout (one second), maximum target count (16), retained outcome count (60), jitter/loss formulas, and timeout/stale behavior in the product and technology docs before implementation.
+2. Use `ping-async` 1.0.2 and a feature-owned Tokio runtime. Keep ICMP calls behind `platform/windows`; do not parse localized command-line output.
+3. Implement one independently cancellable worker per target, a bounded timestamped event transport, and a one-outstanding-probe rule.
+4. Add the default gateway, `1.1.1.1`, and `8.8.8.8`. Discover the gateway from the best IPv4 route to `1.1.1.1`; report lookup failure without substituting another target.
+5. Add session-level target add/remove controls, ASCII IP/domain validation, case-insensitive hostname duplicate detection, and a clear 16-target limit.
+6. Implement current/min/max/average RTT, jitter, packet loss, timeout, unreachable, error, and stale states from the documented outcome window.
+7. Render a bounded live RTT chart and clear units/status for each target.
+8. Add deterministic calculation/validation tests and adapter tests using controlled probe results; do not require public hosts in CI.
 
 ### Acceptance criteria
 
@@ -101,6 +101,8 @@ Implement concurrent host monitoring, correct rolling statistics, timeout visibi
 - User-added targets can be removed and stop generating probes.
 - Graph and rolling samples have explicit memory bounds; no database/history is introduced.
 - Stop/close cancels outstanding work promptly.
+- The initial gateway and public IP targets are explicit; gateway discovery failure does not silently substitute an unrelated address.
+- Target count and retained samples/events are bounded.
 
 ### Validation
 

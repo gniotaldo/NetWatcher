@@ -17,12 +17,7 @@ impl FeatureId {
     }
 }
 
-// These lifecycle states are part of the shared feature contract. Later feature tasks construct
-// them as their engines add the corresponding transitions.
-#[expect(
-    dead_code,
-    reason = "Reserved for lifecycle transitions implemented by feature tasks"
-)]
+// Ping Monitor uses these states now; later feature engines share the same presentation contract.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FeatureStatus {
     Planned,

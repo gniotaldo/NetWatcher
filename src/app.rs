@@ -1,3 +1,4 @@
+use crate::features::ping::{self, PingMonitor};
 use crate::shared::models::{FeatureId, FeatureStatus};
 use crate::ui::{dashboard, feature_page, navigation};
 use eframe::egui;
@@ -67,23 +68,31 @@ impl AppPage {
 #[derive(Default)]
 pub(crate) struct NetWatcherApp {
     selected_page: AppPage,
+    ping_monitor: PingMonitor,
 }
 
 impl eframe::App for NetWatcherApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.ping_monitor.poll();
+        if self.ping_monitor.is_active() {
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(100));
+        }
+
         egui::Panel::left("main_navigation")
             .default_size(210.0)
             .resizable(false)
             .show(ui, |ui| navigation::show(ui, &mut self.selected_page));
 
-        egui::CentralPanel::default().show(ui, |ui| match self.selected_page.feature_id() {
-            Some(feature_id) => feature_page::show(
-                ui,
-                feature_id,
-                self.selected_page.summary(),
-                FeatureStatus::Planned,
-            ),
-            None => dashboard::show(ui),
+        egui::CentralPanel::default().show(ui, |ui| match self.selected_page {
+            AppPage::Dashboard => dashboard::show(ui, self.ping_monitor.status),
+            AppPage::PingMonitor => ping::view::show(ui, &mut self.ping_monitor),
+            page => {
+                let Some(feature_id) = page.feature_id() else {
+                    return;
+                };
+                feature_page::show(ui, feature_id, page.summary(), FeatureStatus::Planned);
+            }
         });
     }
 }
