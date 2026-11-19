@@ -69,7 +69,7 @@ Required behavior:
 - Keep only the rolling data required for the graph and rate calculation; no historical database.
 - Use an endpoint/protocol designed for sustained transfers. Repeatedly fetching small files must not be described as a continuous speed test.
 
-No transfer service/provider is selected yet. T-004 is a discovery and decision task that must compare viable endpoint/protocol choices, terms of use, privacy, availability, sustained-transfer behavior, and upload support. T-005 implements only the selected, documented contract. Until that decision is made, do not hard-code an unapproved third-party endpoint.
+No transfer service/provider is approved yet. T-004 compared M-Lab NDT7, Cloudflare Speed Test, and self-hosted LibreSpeed. Its proposal is M-Lab NDT7 only if the owner approves these product changes: each direction becomes a server-terminated test of up to about ten seconds; resume starts a new bounded run instead of continuing the previous stream; and the UI obtains informed consent before sending a test because M-Lab publishes measurement data with the user's public IP. If these changes are not approved, T-005 must not integrate M-Lab; provider discovery or scope revision is required. See D-02 in `architecture/technology.md` for the current comparison and source links. Until the owner approves a contract, do not hard-code a third-party endpoint.
 
 ### 4.3 DNS Analyzer — later milestone
 

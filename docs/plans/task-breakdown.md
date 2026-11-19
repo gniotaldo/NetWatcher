@@ -120,12 +120,12 @@ Select a sustained-transfer contract that can support honest Download and Upload
 
 ### Steps
 
-1. Compare candidate providers/protocols for continuous download, upload, authentication, rate limits, concurrency, geographic selection, terms of use, privacy, data collection, and expected availability.
-2. Confirm the service can support a long-lived transfer or documented streaming behavior; exclude short-file loops presented as continuous measurement.
-3. Specify how the application estimates throughput, counts bytes, stops/resumes, handles server rejection/disconnection, and labels results.
-4. Define a narrow provider interface that permits deterministic local/mock tests without changing the chosen production contract.
-5. Record the choice, operational assumptions, fallback/error behavior, and any user-visible service disclosure in `architecture/technology.md` and the product requirements.
-6. Present the decision for owner review before T-005 begins. If no suitable provider is approved, document the blocker and alternatives rather than silently choosing a service.
+1. Compare M-Lab NDT7, Cloudflare Speed Test, and self-hosted LibreSpeed for transfer model, both directions, endpoint discovery, duration, rate limits, terms, privacy/data collection, license, and operational availability.
+2. Check whether each candidate matches the current no-forced-duration behavior; identify the product changes required by any bounded service.
+3. Specify the proposed throughput/byte-counting contract, stop/error behavior, retry policy and result labels at the service boundary.
+4. Define the T-005 provider interface so deterministic tests use a local fake and never contact a public endpoint.
+5. Record the comparison, operational assumptions, fallback/error behavior, required consent and any product-scope proposal in `architecture/technology.md` and `product/requirements.md`.
+6. Present the decision for owner review before T-005 begins. If approval is withheld or no suitable provider is approved, document the blocker and alternatives rather than silently choosing a service.
 
 ### Acceptance criteria
 
@@ -133,6 +133,7 @@ Select a sustained-transfer contract that can support honest Download and Upload
 - Terms, privacy, endpoint availability, and service limits are recorded.
 - The design does not claim a continuous test while repeatedly downloading small unrelated files.
 - T-005 can test against a local deterministic provider/mock and does not require public internet in CI.
+- Any departure from the current duration, resume, or privacy requirements is explicitly marked as a proposal and awaits owner approval before T-005.
 
 ### Validation
 

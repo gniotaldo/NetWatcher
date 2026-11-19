@@ -4,7 +4,7 @@ This directory is the tracked source of truth for the product plan and the instr
 
 ## Current status
 
-T-001 (repository scaffold) and T-002 (desktop shell) are merged. T-003 adds the Ping Monitor with bounded, in-memory samples and Windows ICMP support; the later roadmap covers the remaining analyzers described by the product requirements.
+T-001 (repository scaffold), T-002 (desktop shell), and T-003 (Ping Monitor) are merged. T-004 is reviewing the sustained-transfer contract for Speed Test; no provider is approved for implementation yet. Later roadmap tasks cover DNS, Traffic, and stabilization.
 
 ## Reading order
 
