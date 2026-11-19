@@ -2,7 +2,7 @@
 
 ## 1. Roadmap outcome
 
-Deliver the complete NetWatcher product in the POC: a native desktop dashboard, Ping Monitor and Speed Test as the first usable analyzers, DNS Analyzer and Traffic Analyzer in later milestones, then a stabilization/release pass. T-001 through T-003 are merged; the owner approved the T-004 M-Lab NDT7 decision and T-005 implements it. Roadmap milestones describe the planned product sequence and are not claims that later features are implemented.
+Deliver the complete NetWatcher product in the POC: a native desktop dashboard, Ping Monitor, Speed Test, DNS Analyzer, Traffic Analyzer, then a stabilization/release pass. T-001 through T-006 are merged; T-007 implements TCP/UDP connection and process metadata. Roadmap milestones describe the planned product sequence and are not claims that later features are implemented.
 
 ## 2. Milestones
 
@@ -41,7 +41,7 @@ T-004 is a required decision gate for T-005. T-008 is a discovery gate: T-007 ca
 - T-001 is repository and crate setup only. It must not grow into a fake dashboard or placeholder network engine.
 - T-002 is the UI/runtime foundation. It may show idle/ready states but no sample readings presented as live.
 - Ping and Speed Test are both MVP features; neither is dropped to make the project appear complete sooner.
-- DNS and Traffic Analyzer remain planned features. They are not replaced by a simplified Ping-only product.
+- Traffic Analyzer and stabilization remain planned features until their implementation tasks are merged. They are not replaced by a simplified Ping-only product.
 - Stabilization is a real milestone after all accepted feature tasks, not a substitute for implementing those features.
 - Wi-Fi Inspector, traceroute, persistent history/database, schedules, router integrations, and Gaming Monitor remain out of scope.
 

@@ -1,1 +1,5 @@
-//! Traffic Analyzer implementation is planned in tasks T-007 and T-008.
+mod engine;
+pub(crate) mod models;
+mod monitor;
+pub(crate) mod view;
+pub(crate) use monitor::TrafficAnalyzer;

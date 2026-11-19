@@ -1,8 +1,8 @@
 use crate::features::dns::{self, DnsAnalyzer};
 use crate::features::ping::{self, PingMonitor};
 use crate::features::speedtest::{self, SpeedTest};
-use crate::shared::models::{FeatureId, FeatureStatus};
-use crate::ui::{dashboard, feature_page, navigation};
+use crate::features::traffic::{self, TrafficAnalyzer};
+use crate::ui::{dashboard, navigation};
 use eframe::egui;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -55,16 +55,6 @@ impl AppPage {
             Self::TrafficAnalyzer => "Inspect active connections and process usage.",
         }
     }
-
-    pub(crate) const fn feature_id(self) -> Option<FeatureId> {
-        match self {
-            Self::Dashboard => None,
-            Self::PingMonitor => Some(FeatureId::Ping),
-            Self::SpeedTest => Some(FeatureId::SpeedTest),
-            Self::DnsAnalyzer => Some(FeatureId::Dns),
-            Self::TrafficAnalyzer => Some(FeatureId::Traffic),
-        }
-    }
 }
 
 #[derive(Default)]
@@ -73,6 +63,7 @@ pub(crate) struct NetWatcherApp {
     ping_monitor: PingMonitor,
     dns_analyzer: DnsAnalyzer,
     speed_test: SpeedTest,
+    traffic_analyzer: TrafficAnalyzer,
 }
 
 impl eframe::App for NetWatcherApp {
@@ -80,12 +71,20 @@ impl eframe::App for NetWatcherApp {
         self.ping_monitor.poll();
         self.dns_analyzer.poll();
         self.speed_test.poll();
+        self.traffic_analyzer.poll();
         if self.ping_monitor.is_active()
             || self.dns_analyzer.is_active()
             || self.speed_test.is_active()
+            || self.traffic_analyzer.is_active()
         {
             ui.ctx()
                 .request_repaint_after(std::time::Duration::from_millis(100));
+        }
+        if let Some(delay) = self
+            .traffic_analyzer
+            .duration_until_stale(std::time::SystemTime::now())
+        {
+            ui.ctx().request_repaint_after(delay);
         }
 
         egui::Panel::left("main_navigation")
@@ -99,16 +98,12 @@ impl eframe::App for NetWatcherApp {
                 self.ping_monitor.status,
                 self.speed_test.feature_status(),
                 self.dns_analyzer.feature_status(),
+                self.traffic_analyzer.feature_status(),
             ),
             AppPage::PingMonitor => ping::view::show(ui, &mut self.ping_monitor),
             AppPage::DnsAnalyzer => dns::view::show(ui, &mut self.dns_analyzer),
             AppPage::SpeedTest => speedtest::view::show(ui, &mut self.speed_test),
-            page => {
-                let Some(feature_id) = page.feature_id() else {
-                    return;
-                };
-                feature_page::show(ui, feature_id, page.summary(), FeatureStatus::Planned);
-            }
+            AppPage::TrafficAnalyzer => traffic::view::show(ui, &mut self.traffic_analyzer),
         });
     }
 }
@@ -116,8 +111,6 @@ impl eframe::App for NetWatcherApp {
 #[cfg(test)]
 mod tests {
     use super::{AppPage, NetWatcherApp};
-    use crate::shared::models::FeatureId;
-
     #[test]
     fn application_opens_on_dashboard() {
         assert_eq!(NetWatcherApp::default().selected_page, AppPage::Dashboard);
@@ -127,17 +120,8 @@ mod tests {
     fn navigation_contains_each_planned_feature_once() {
         let feature_pages: Vec<_> = AppPage::NAV_ITEMS
             .into_iter()
-            .filter_map(AppPage::feature_id)
+            .filter(|page| *page != AppPage::Dashboard)
             .collect();
-
-        assert_eq!(
-            feature_pages,
-            vec![
-                FeatureId::Ping,
-                FeatureId::SpeedTest,
-                FeatureId::Dns,
-                FeatureId::Traffic,
-            ]
-        );
+        assert_eq!(feature_pages, AppPage::FEATURES);
     }
 }
