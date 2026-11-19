@@ -4,7 +4,7 @@ This directory is the tracked source of truth for the product plan and the instr
 
 ## Current status
 
-T-001 (repository scaffold), T-002 (desktop shell), and T-003 (Ping Monitor) are merged. T-004 is reviewing the sustained-transfer contract for Speed Test; no provider is approved for implementation yet. Later roadmap tasks cover DNS, Traffic, and stabilization.
+T-001 through T-003 are merged. T-004 approved M-Lab NDT7 as the Speed Test contract with bounded runs and informed consent; T-005 implements that contract. DNS, Traffic, and stabilization remain later roadmap tasks.
 
 ## Reading order
 

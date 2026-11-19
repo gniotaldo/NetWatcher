@@ -58,18 +58,18 @@ T-003 measurement semantics:
 
 ### 4.2 Speed Test — MVP
 
-Provide Download and Upload modes. A test has no forced duration and remains active until the user stops it or an error occurs.
+Provide Download and Upload modes. Each user-initiated direction remains active until the user stops it, an error occurs, or the provider ends the bounded measurement (normally within about ten seconds).
 
 Required behavior:
 
 - Continuously transfer data and show current throughput calculated over a configurable rolling window. The initial window default is five seconds.
 - Display a live throughput graph and the total number of bytes transferred.
-- Allow the user to stop and resume a download test; provide clear start/stop behavior for upload as well.
+- Allow the user to stop a test. Resume starts a new bounded test session; it does not continue the previous provider stream. Provide clear start/stop behavior for both directions.
 - Measure baseline latency before transfer and latency while transfer is active, labelled separately for download and upload.
 - Keep only the rolling data required for the graph and rate calculation; no historical database.
 - Use an endpoint/protocol designed for sustained transfers. Repeatedly fetching small files must not be described as a continuous speed test.
 
-No transfer service/provider is approved yet. T-004 compared M-Lab NDT7, Cloudflare Speed Test, and self-hosted LibreSpeed. Its proposal is M-Lab NDT7 only if the owner approves these product changes: each direction becomes a server-terminated test of up to about ten seconds; resume starts a new bounded run instead of continuing the previous stream; and the UI obtains informed consent before sending a test because M-Lab publishes measurement data with the user's public IP. If these changes are not approved, T-005 must not integrate M-Lab; provider discovery or scope revision is required. See D-02 in `architecture/technology.md` for the current comparison and source links. Until the owner approves a contract, do not hard-code a third-party endpoint.
+M-Lab NDT7 is the approved service contract for T-005. The owner approved bounded tests (normally up to ten seconds per direction), treating Resume as a new test session, and an informed-consent step before connecting because M-Lab publishes measurement data with the user's public IP. Tests are explicitly user-initiated; no scheduled or unattended measurements are allowed. M-Lab may return no capacity or end a test early; the UI must show these states and must not silently switch providers. See D-02 in `architecture/technology.md` for the comparison, service limits, and source links.
 
 ### 4.3 DNS Analyzer — later milestone
 

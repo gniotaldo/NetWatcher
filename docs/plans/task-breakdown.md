@@ -133,7 +133,9 @@ Select a sustained-transfer contract that can support honest Download and Upload
 - Terms, privacy, endpoint availability, and service limits are recorded.
 - The design does not claim a continuous test while repeatedly downloading small unrelated files.
 - T-005 can test against a local deterministic provider/mock and does not require public internet in CI.
-- Any departure from the current duration, resume, or privacy requirements is explicitly marked as a proposal and awaits owner approval before T-005.
+- Any departure from duration, resume, or privacy requirements must have explicit owner approval before T-005.
+
+**Decision recorded 2026-11-19:** The owner approved M-Lab NDT7 for T-005, including server-bounded runs (normally up to about ten seconds per direction), Resume as a new bounded session, and informed consent for public IP publication. See D-02 in `architecture/technology.md`.
 
 ### Validation
 
@@ -152,7 +154,7 @@ Implement persistent Download/Upload modes with a rolling rate, live graph, tota
 ### Steps
 
 1. Implement the approved provider adapter behind a feature-owned transfer engine.
-2. Implement Download mode and Upload mode as explicit states with start, stop, resume where supported, completion, and error transitions.
+2. Implement Download mode and Upload mode as explicit states with start, stop, resume as a new bounded NDT7 session, provider completion, and error transitions.
 3. Compute current throughput over a configurable rolling window, initially five seconds; avoid unbounded sample/body retention.
 4. Count total transferred bytes and render the live throughput chart.
 5. Measure baseline latency before transfer and loaded latency during each direction; label the values and distinguish failed latency probes from zero.

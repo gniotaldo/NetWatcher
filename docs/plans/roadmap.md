@@ -2,7 +2,7 @@
 
 ## 1. Roadmap outcome
 
-Deliver the complete NetWatcher product in the POC: a native desktop dashboard, Ping Monitor and Speed Test as the first usable analyzers, DNS Analyzer and Traffic Analyzer in later milestones, then a stabilization/release pass. T-001 through T-003 are merged; T-004 is the current Speed Test provider decision gate. Roadmap milestones describe the planned product sequence and are not claims that later features are implemented.
+Deliver the complete NetWatcher product in the POC: a native desktop dashboard, Ping Monitor and Speed Test as the first usable analyzers, DNS Analyzer and Traffic Analyzer in later milestones, then a stabilization/release pass. T-001 through T-003 are merged; the owner approved the T-004 M-Lab NDT7 decision and T-005 implements it. Roadmap milestones describe the planned product sequence and are not claims that later features are implemented.
 
 ## 2. Milestones
 
