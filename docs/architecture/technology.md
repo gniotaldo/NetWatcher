@@ -32,7 +32,7 @@ The Rust 2024 edition is stable. `eframe` 0.37 requires Rust 1.95 and supports n
 | `serde` / `serde_json` | Deserialize Locate v2 endpoint responses | Added in T-005; no local config or persistence format is introduced |
 | `bytes` 1.11.0 | Share the fixed upload payload buffer across WebSocket frames without per-frame copies | Added in T-005; payload is generated once per session and not retained after it ends |
 | `hickory-resolver` 0.26.3 | Async DNS queries; Windows registry system resolver config; UDP/TCP transport | Added in T-006 with only `system-config` and `tokio`; DoH/DoT and their TLS dependencies stay disabled |
-| `windows` crate | Windows API bindings, including best-route lookup for the default gateway | Added in T-003 with narrow application IP Helper features; `ping-async` enables the additional Windows APIs it requires |
+| `windows` crate 0.62.2 | Windows IP Helper TCP/UDP owner-PID tables and limited-information process image lookup | IP Helper was added in T-003; `Win32_System_Threading` is added in T-007; `ping-async` enables additional APIs it requires |
 | `serde` | Serialization/deserialization | Only when a real config/protocol needs it; no settings file is planned yet |
 | `tracing` | Structured diagnostics | When the app has background engines and a defined log policy |
 
@@ -75,6 +75,8 @@ This choice favors comparable direct plaintext queries and a small dependency fe
 ### D-04: Per-process traffic accounting (T-008)
 
 Compare ETW and Windows Filtering Platform for byte attribution, permissions/admin requirements, lifecycle behavior, packaging, and testability. Select one only after a small documented spike. If reliable per-process attribution is not feasible for the first release, ship connection metadata as a separately labelled capability and do not fabricate byte totals.
+
+T-007 uses `GetExtendedTcpTable` with owner-PID tables for IPv4 and IPv6, and `GetExtendedUdpTable` with owner-PID tables for both families. It retries up to four times when the API reports `ERROR_INSUFFICIENT_BUFFER` or table growth, parses network-order ports and IPv6 scope IDs, and limits each returned table to 10,000 rows. Process names are looked up separately with `OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)` and `QueryFullProcessImageNameW`; failure keeps the PID and endpoint row with an unavailable-name label. Refresh is user initiated, runs on a blocking worker, and reports the snapshot stale after 30 seconds. IP Helper connection enumeration supplies no byte counters. See Microsoft's [GetExtendedTcpTable](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable), [GetExtendedUdpTable](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedudptable), [TCP IPv6 owner-PID row](https://learn.microsoft.com/en-us/windows/win32/api/tcpmib/ns-tcpmib-mib_tcp6row_owner_pid), [process access rights](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights), and [QueryFullProcessImageNameW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-queryfullprocessimagenamew) references.
 
 ### D-05: User settings persistence
 

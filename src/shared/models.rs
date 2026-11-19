@@ -1,22 +1,3 @@
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum FeatureId {
-    Ping,
-    SpeedTest,
-    Dns,
-    Traffic,
-}
-
-impl FeatureId {
-    pub const fn title(self) -> &'static str {
-        match self {
-            Self::Ping => "Ping Monitor",
-            Self::SpeedTest => "Speed Test",
-            Self::Dns => "DNS Analyzer",
-            Self::Traffic => "Traffic Analyzer",
-        }
-    }
-}
-
 // Ping Monitor uses these states now; later feature engines share the same presentation contract.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FeatureStatus {

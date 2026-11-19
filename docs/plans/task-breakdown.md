@@ -243,6 +243,8 @@ Enumerate active TCP connections and UDP endpoints with local/remote addresses a
 
 Unit-test conversion/filter/sort behavior. Run Windows integration checks with local TCP/UDP activity and processes that exit during refresh. Test access-denied behavior where reproducible.
 
+**T-007 implementation contract:** Enumerate IPv4 and IPv6 with Windows IP Helper owner-PID tables. Retry changing/undersized buffers up to four times; each family/protocol table is limited to 10,000 rows and a rejected/partial table is explained in the UI. Process image lookup uses limited query rights and never removes its endpoint row on failure. Refresh is manual; results become stale after 30 seconds. No byte/bandwidth estimates are derived from these tables. API references and exact behavior are recorded in `architecture/technology.md`.
+
 ---
 
 ## T-008 — Traffic Analyzer: per-process transfer investigation and implementation

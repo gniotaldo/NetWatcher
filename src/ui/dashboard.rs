@@ -7,11 +7,10 @@ pub(crate) fn show(
     ping_status: FeatureStatus,
     speed_status: FeatureStatus,
     dns_status: FeatureStatus,
+    traffic_status: FeatureStatus,
 ) {
     ui.heading("Network overview");
-    ui.label(
-        "Ping Monitor, Speed Test, and DNS Analyzer are available. Traffic Analyzer is planned for a later task.",
-    );
+    ui.label("Ping Monitor, Speed Test, DNS Analyzer, and Traffic Analyzer are available.");
     ui.add_space(16.0);
     ui.separator();
     ui.add_space(12.0);
@@ -24,6 +23,7 @@ pub(crate) fn show(
                 AppPage::PingMonitor => ping_status,
                 AppPage::SpeedTest => speed_status,
                 AppPage::DnsAnalyzer => dns_status,
+                AppPage::TrafficAnalyzer => traffic_status,
                 _ => FeatureStatus::Planned,
             };
             columns[index % 2].group(|ui| {

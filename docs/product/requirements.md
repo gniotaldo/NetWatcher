@@ -73,7 +73,7 @@ M-Lab NDT7 is the approved service contract for T-005. The owner approved bounde
 
 T-005 measurement details: throughput uses application-level binary payload bytes only, excluding WebSocket/TLS overhead, over the latest five-second sample window; the displayed total counts all application payload bytes transferred in the current session. Baseline latency is the arithmetic mean of successful ICMP replies from three probes to the selected test server before opening the transfer. Loaded latency is the arithmetic mean of successful ICMP replies sent approximately once per second during transfer. Failed probes are omitted; if none succeed, latency is unavailable rather than zero. The graph and latency sample buffers are bounded in memory, and transfer payloads are not retained after counting.
 
-### 4.3 DNS Analyzer — later milestone
+### 4.3 DNS Analyzer
 
 Query a user-specified domain through multiple DNS resolvers and compare the results.
 
@@ -89,7 +89,7 @@ T-006 defines how the system resolver is represented on Windows and how DNS-over
 
 T-006 uses Windows-configured DNS server addresses read from the system configuration. Queries to Windows-configured, public, and custom servers use plaintext DNS over UDP/TCP port 53; TCP is used for DNS responses that require it. DNS-over-HTTPS and DNS-over-TLS are not implemented. The system row does not claim to apply Windows NRPT, VPN split-DNS, or Windows-managed encrypted DNS policies.
 
-### 4.4 Traffic Analyzer — later milestone
+### 4.4 Traffic Analyzer
 
 Show active TCP connections and UDP endpoints with process attribution where Windows exposes it.
 
@@ -102,6 +102,8 @@ Required behavior:
 - Treat per-process upload/download byte counters as a separate capability from connection enumeration.
 
 Windows IP Helper connection tables can provide connection information but do not provide reliable per-process byte totals. Per-process transfer accounting requires a separately designed ETW or Windows Filtering Platform integration. T-008 is explicitly a discovery/implementation gate; do not infer byte counts from connection rows.
+
+T-007 presents a point-in-time snapshot from Windows IP Helper, with manual refresh. Data becomes visibly stale after 30 seconds without another refresh. Process names come from limited-information process image queries and may be unavailable when a process exits or access is denied. Partial table failures are shown alongside rows from tables that were read successfully.
 
 ## 5. Explicit non-goals for the planned release
 
