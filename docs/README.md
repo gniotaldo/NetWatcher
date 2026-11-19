@@ -4,7 +4,7 @@ This directory is the tracked source of truth for the product plan and the instr
 
 ## Current status
 
-T-001 (repository scaffold) and T-002 (desktop shell) are merged. T-003 adds the Ping Monitor with bounded, in-memory samples and Windows ICMP support; the later roadmap covers the remaining analyzers described by the product requirements.
+T-001 through T-003 are merged. T-004 approved M-Lab NDT7 as the Speed Test contract with bounded runs and informed consent; T-005 implements that contract. DNS, Traffic, and stabilization remain later roadmap tasks.
 
 ## Reading order
 
