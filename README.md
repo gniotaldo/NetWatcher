@@ -2,7 +2,7 @@
 
 NetWatcher is a planned native desktop application for Windows 10 and 11. It will provide live network diagnostics and traffic visibility, with a focus on responsiveness, low system overhead, and clear separation between the UI and measurement engines.
 
-The repository contains a native desktop shell and the first Ping Monitor implementation. Ping samples are held in bounded session memory; Speed Test, DNS Analyzer, and Traffic Analyzer remain planned. The complete product scope, architecture, task sequence, and agent workflow are documented in [`docs/README.md`](docs/README.md).
+The repository contains a native desktop shell, Ping Monitor, and an M-Lab NDT7 Speed Test. Measurement samples are held in bounded session memory; DNS Analyzer and Traffic Analyzer remain planned. The complete product scope, architecture, task sequence, and agent workflow are documented in [`docs/README.md`](docs/README.md).
 
 ## Project status
 
@@ -10,7 +10,7 @@ The repository contains a native desktop shell and the first Ping Monitor implem
 - Target: Windows 10/11 desktop.
 - Planned UI: native Rust GUI based on `egui`/`eframe`.
 - Initial crate: one Rust package with feature modules; no separate crate per feature.
-- Current scope: native desktop shell and Ping Monitor; remaining analyzers follow the roadmap.
+- Current scope: native desktop shell, Ping Monitor, and consent-gated M-Lab Speed Test; DNS and Traffic Analyzer follow the roadmap.
 
 ## Build and run
 

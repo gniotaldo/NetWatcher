@@ -149,7 +149,7 @@ Review the documented comparison and, if permitted by the selected provider, run
 
 ### Goal
 
-Implement persistent Download/Upload modes with a rolling rate, live graph, total bytes, stop/resume, and baseline/loaded latency.
+Implement bounded Download/Upload sessions with a rolling rate, live graph, total bytes, stop/resume-as-new-session, and baseline/loaded latency.
 
 ### Steps
 
@@ -165,11 +165,11 @@ Implement persistent Download/Upload modes with a rolling rate, live graph, tota
 ### Acceptance criteria
 
 - Download and Upload use the approved sustained-transfer contract.
-- User can start and manually stop the active test; supported transfers can resume without misleading totals.
+- User can start and manually stop the active test; Resume starts a new bounded session and resets its totals.
 - Rate, transferred bytes, chart, and latency states update without freezing the UI.
 - Rate calculations use a rolling window and bounded memory.
 - Endpoint/provider failure is visible and does not corrupt the other feature modules.
-- No forced duration, historical database, or hidden repeated-small-file loop is introduced.
+- M-Lab ends a session (normally within about ten seconds); the client enforces a 13-second safety limit. No historical database or repeated-small-file loop is introduced.
 
 ### Validation
 
