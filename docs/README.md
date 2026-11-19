@@ -4,7 +4,7 @@ This directory is the tracked source of truth for the product plan and the instr
 
 ## Current status
 
-T-001 through T-006 are merged. T-004 approved M-Lab NDT7 as the Speed Test contract; T-005 implements bounded Download and Upload sessions with explicit consent. T-006 implements DNS record comparison through Windows-configured, public, and custom resolvers. T-007 implements Windows TCP/UDP endpoint snapshots with process metadata; per-process byte attribution and stabilization remain on the roadmap.
+T-001 through T-008 are merged. T-004 approved M-Lab NDT7 as the Speed Test contract; T-005 implements bounded Download and Upload sessions with explicit consent. T-006 implements DNS record comparison through Windows-configured, public, and custom resolvers. T-007 implements Windows TCP/UDP endpoint snapshots with process metadata. T-008 deferred per-process byte attribution for this release because its required elevated ETW validation was unavailable. T-009 stabilization is in progress; Traffic Analyzer remains endpoint-only.
 
 ## Reading order
 

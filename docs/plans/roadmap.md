@@ -2,7 +2,7 @@
 
 ## 1. Roadmap outcome
 
-Deliver the complete NetWatcher product in the POC: a native desktop dashboard, Ping Monitor, Speed Test, DNS Analyzer, Traffic Analyzer, then a stabilization/release pass. T-001 through T-006 are merged; T-007 implements TCP/UDP connection and process metadata. Roadmap milestones describe the planned product sequence and are not claims that later features are implemented.
+Deliver the complete NetWatcher product in the POC: a native desktop dashboard, Ping Monitor, Speed Test, DNS Analyzer, Traffic Analyzer, then a stabilization/release pass. T-001 through T-008 are merged; T-008 deferred per-process byte counters for this release, so Traffic Analyzer remains endpoint-only. T-009 stabilization is in progress. Roadmap milestones describe the planned product sequence and are not claims that later features are implemented.
 
 ## 2. Milestones
 
@@ -13,7 +13,7 @@ Deliver the complete NetWatcher product in the POC: a native desktop dashboard, 
 | M2 — MVP: Ping Monitor | T-003 | Concurrent host monitoring, live RTT/statistics/loss, bounded graph, host add/remove |
 | M3 — MVP: Speed Test | T-004, T-005 | Approved sustained-transfer contract, download/upload modes, rolling throughput, transferred bytes, latency measurements |
 | M4 — DNS Analyzer | T-006 | Resolver comparison, selected record types, response/error/timeout display |
-| M5 — Traffic Analyzer | T-007, T-008 | TCP/UDP connection/process views, then separately validated per-process byte attribution if feasible |
+| M5 — Traffic Analyzer | T-007, T-008 | TCP/UDP connection/process views; per-process byte attribution deferred for this release |
 | M6 — Stabilization | T-009 | Performance, resilience, UX/error-state, Windows compatibility, release documentation |
 
 ## 3. Dependency order
@@ -31,10 +31,9 @@ flowchart TD
     T005 --> T009
     T006 --> T009
     T007 --> T009
-    T008 -. Include if approved for release .-> T009
 ```
 
-T-004 is a required decision gate for T-005. T-008 is a discovery gate: T-007 can ship useful connection/process metadata independently, but per-process transfer totals must remain absent until the chosen implementation is validated. DNS and traffic work can proceed independently after the shared desktop foundation.
+T-004 is a required decision gate for T-005. T-008 concluded that per-process transfer totals are deferred for this release; T-007 connection/process metadata remains available independently, and T-009 proceeds without counters. Reconsider the counters only through a future task that validates a data source and records a product decision. DNS and traffic work can proceed independently after the shared desktop foundation.
 
 ## 4. Scope guardrails
 
