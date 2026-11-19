@@ -1,3 +1,4 @@
+use crate::features::dns::{self, DnsAnalyzer};
 use crate::features::ping::{self, PingMonitor};
 use crate::features::speedtest::{self, SpeedTest};
 use crate::shared::models::{FeatureId, FeatureStatus};
@@ -70,14 +71,19 @@ impl AppPage {
 pub(crate) struct NetWatcherApp {
     selected_page: AppPage,
     ping_monitor: PingMonitor,
+    dns_analyzer: DnsAnalyzer,
     speed_test: SpeedTest,
 }
 
 impl eframe::App for NetWatcherApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.ping_monitor.poll();
+        self.dns_analyzer.poll();
         self.speed_test.poll();
-        if self.ping_monitor.is_active() || self.speed_test.is_active() {
+        if self.ping_monitor.is_active()
+            || self.dns_analyzer.is_active()
+            || self.speed_test.is_active()
+        {
             ui.ctx()
                 .request_repaint_after(std::time::Duration::from_millis(100));
         }
@@ -92,8 +98,10 @@ impl eframe::App for NetWatcherApp {
                 ui,
                 self.ping_monitor.status,
                 self.speed_test.feature_status(),
+                self.dns_analyzer.feature_status(),
             ),
             AppPage::PingMonitor => ping::view::show(ui, &mut self.ping_monitor),
+            AppPage::DnsAnalyzer => dns::view::show(ui, &mut self.dns_analyzer),
             AppPage::SpeedTest => speedtest::view::show(ui, &mut self.speed_test),
             page => {
                 let Some(feature_id) = page.feature_id() else {

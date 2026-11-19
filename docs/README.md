@@ -4,7 +4,7 @@ This directory is the tracked source of truth for the product plan and the instr
 
 ## Current status
 
-T-001 through T-004 are merged. T-004 approved M-Lab NDT7 as the Speed Test contract; T-005 implements bounded Download and Upload sessions with explicit consent. DNS, Traffic, and stabilization remain later roadmap tasks.
+T-001 through T-005 are merged. T-004 approved M-Lab NDT7 as the Speed Test contract; T-005 implements bounded Download and Upload sessions with explicit consent. T-006 implements DNS record comparison through Windows-configured, public, and custom resolvers. Traffic and stabilization remain later roadmap tasks.
 
 ## Reading order
 

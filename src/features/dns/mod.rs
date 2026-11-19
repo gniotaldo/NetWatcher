@@ -1,1 +1,8 @@
-//! DNS Analyzer implementation is planned in task T-006.
+//! DNS resolver comparison feature.
+mod engine;
+mod models;
+mod monitor;
+mod provider;
+pub(crate) mod view;
+
+pub(crate) use monitor::DnsAnalyzer;

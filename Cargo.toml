@@ -16,6 +16,7 @@ eframe = { version = "0.37.0", default-features = false, features = [
 bytes = "1.11.0"
 egui_plot = "0.38.0"
 futures-util = "0.3.31"
+hickory-resolver = { version = "0.26.3", default-features = false, features = ["system-config", "tokio"] }
 ping-async = "1.0.2"
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
 serde = { version = "1.0.219", features = ["derive"] }
