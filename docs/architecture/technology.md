@@ -38,6 +38,10 @@ The Rust 2024 edition is stable. `eframe` 0.37 requires Rust 1.95 and supports n
 
 Do not add every candidate in T-001. Keep optional dependencies and `eframe` feature flags minimal; Windows build size and startup behavior should be considered when the UI task selects renderer features.
 
+### T-009 dependency and distribution review
+
+`Cargo.lock` is committed and `cargo metadata --locked` resolves the current dependency graph. The direct dependencies declare MIT, Apache-2.0, or MIT OR Apache-2.0. The transitive graph also includes `clipboard-win` and `error-code` under BSL-1.0; `self_cell` offers Apache-2.0 OR GPL-2.0-only, and `r-efi` offers MIT OR Apache-2.0 OR LGPL-2.1-or-later. These are crate metadata expressions, not a complete redistributed-artifact notice. The `netwatcher` package has no license metadata, and this private repository contains no `LICENSE` or third-party notices file. The owner must select a product license and distribution/notice approach before redistribution; no license is inferred by this task. No installer or packaged release artifact is currently defined.
+
 ## 3. Decisions to resolve in implementation tasks
 
 ### D-01: Ping measurement semantics (T-003) — resolved

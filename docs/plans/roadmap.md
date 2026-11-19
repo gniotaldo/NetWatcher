@@ -40,7 +40,7 @@ T-004 is a required decision gate for T-005. T-008 concluded that per-process tr
 - T-001 is repository and crate setup only. It must not grow into a fake dashboard or placeholder network engine.
 - T-002 is the UI/runtime foundation. It may show idle/ready states but no sample readings presented as live.
 - Ping and Speed Test are both MVP features; neither is dropped to make the project appear complete sooner.
-- Traffic Analyzer and stabilization remain planned features until their implementation tasks are merged. They are not replaced by a simplified Ping-only product.
+- Traffic Analyzer endpoint/process views are implemented; byte counters are deferred for this release. T-009 stabilization is underway and release readiness is not complete until its acceptance criteria are met.
 - Stabilization is a real milestone after all accepted feature tasks, not a substitute for implementing those features.
 - Wi-Fi Inspector, traceroute, persistent history/database, schedules, router integrations, and Gaming Monitor remain out of scope.
 

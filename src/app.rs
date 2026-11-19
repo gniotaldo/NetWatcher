@@ -52,7 +52,7 @@ impl AppPage {
             Self::PingMonitor => "Monitor latency, jitter, and packet loss.",
             Self::SpeedTest => "Measure download and upload throughput.",
             Self::DnsAnalyzer => "Compare DNS resolvers and records.",
-            Self::TrafficAnalyzer => "Inspect active connections and process usage.",
+            Self::TrafficAnalyzer => "Inspect active endpoints and their owning processes.",
         }
     }
 }

@@ -103,6 +103,8 @@ T-003 implements this contract with a feature-owned Tokio runtime created when m
 - T-007 runs a user-requested Windows IP Helper snapshot and PID image-name lookup on Tokio's blocking pool, outside the UI thread. The runtime publishes one bounded snapshot event; cancellation stops publication while an already-running Windows API call may finish in the background. Each family/protocol table is capped at 10,000 entries, partial table failures are exposed, and snapshots become stale after 30 seconds. No connection history or byte totals are retained.
 - Do not retain response bodies or transferred test payloads beyond what is needed to count bytes and update the rolling rate.
 
+T-009's source review confirms the current explicit bounds: Ping has at most 16 targets with 60 outcomes each and a 256-event channel; Speed Test allows one session of at most 13 seconds, retains at most 64 rate and latency samples, and uses a 64-event channel; DNS queries at most the five available resolvers with a 16-event channel; Traffic Analyzer performs one user-requested refresh at a time with a two-event channel and 10,000 rows per IP Helper table. The app polls each module and requests a 100 ms repaint while work is active. No feature starts recurring network activity on its own. These are code-level bounds, not measured idle/loaded resource results; a sustained GUI session is still required for release validation.
+
 ## 5. Windows integration
 
 - Windows is the product target; Windows-specific behavior belongs behind `platform/windows/` adapters.

@@ -308,3 +308,5 @@ Improve performance, resilience, error handling, UX consistency, and Windows rel
 ### Validation
 
 Run the full Windows CI suite; complete a manual Windows 10/11 smoke matrix; run a sustained multi-module session; record observed resource use and known limitations. Do not add a CI threshold for unstable public-network latency or throughput.
+
+**T-009 initial audit (2026-11-19):** The bounded capacities and user-initiated network behavior are recorded in `architecture/overview.md`. `cargo metadata --locked` confirms the graph is pinned and identifies crate license expressions; the product package has no license metadata or distribution license, and no installer is defined. The root README and roadmap were corrected to describe implemented features and the T-008 counter deferral. This session has no interactive Windows desktop or Windows 10 machine, so the manual Windows smoke matrix, sustained multi-module session, and idle/loaded resource observations remain outstanding. T-009 is not complete until those release checks are performed and any resulting issues are addressed.

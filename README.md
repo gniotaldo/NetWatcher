@@ -1,6 +1,6 @@
 # NetWatcher
 
-NetWatcher is a planned native desktop application for Windows 10 and 11. It will provide live network diagnostics and traffic visibility, with a focus on responsiveness, low system overhead, and clear separation between the UI and measurement engines.
+NetWatcher is a native desktop application for Windows 10 and 11 that provides live network diagnostics and traffic visibility, with a focus on responsiveness, bounded measurements, and clear separation between the UI and measurement engines.
 
 The repository contains a native desktop shell, Ping Monitor, an M-Lab NDT7 Speed Test, a DNS Analyzer, and a Traffic Analyzer for Windows TCP/UDP endpoints. Measurement and connection snapshots are held in bounded session memory; per-process byte attribution is deferred for this release, and stabilization is in progress. The complete product scope, architecture, task sequence, and agent workflow are documented in [`docs/README.md`](docs/README.md).
 
@@ -8,9 +8,11 @@ The repository contains a native desktop shell, Ping Monitor, an M-Lab NDT7 Spee
 
 - Language: Rust.
 - Target: Windows 10/11 desktop.
-- Planned UI: native Rust GUI based on `egui`/`eframe`.
-- Initial crate: one Rust package with feature modules; no separate crate per feature.
+- UI: native Rust GUI based on `egui`/`eframe`.
+- Architecture: one Rust package with feature modules; no separate crate per feature.
 - Current scope: native desktop shell, Ping Monitor, consent-gated M-Lab Speed Test, DNS comparison across configured and public resolvers, and Windows TCP/UDP connection snapshots with process metadata.
+- Traffic limitation: per-process upload/download byte totals are deferred for this release; IP Helper endpoint rows do not provide byte measurements.
+- Distribution status: this private repository has no product license or installer assigned. Choose a license and packaging method before redistribution. `Cargo.lock` pins the tested dependency graph; third-party license metadata is reviewed in `docs/architecture/technology.md`.
 
 ## Build and run
 
