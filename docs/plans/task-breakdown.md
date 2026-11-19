@@ -175,6 +175,7 @@ Implement bounded Download/Upload sessions with a rolling rate, live graph, tota
 
 Test rate calculations with deterministic byte/time sequences; test fake provider state transitions and cancellation. Manually validate with the chosen service on Windows, recording network/service-dependent variability rather than asserting a fixed speed.
 
+
 ---
 
 ## T-006 — DNS Analyzer
@@ -206,6 +207,8 @@ Query selected DNS record types through the system/ISP resolver, Google, Cloudfl
 ### Validation
 
 Unit-test record mapping and failure cases using controlled responses. Manually compare known domains across resolvers on Windows. Public resolver tests are optional/manual and do not gate every CI run.
+
+**T-006 implementation contract (D-03):** Windows configured DNS reads the configured server addresses and queries them directly; it does not claim Windows DNS Client policy behavior for NRPT, VPN split-DNS, or managed DoH. Google (`8.8.8.8`, `8.8.4.4`), Cloudflare (`1.1.1.1`, `1.0.0.1`), Quad9 (`9.9.9.9`, `149.112.112.112`), and a custom IPv4/IPv6 literal use plaintext UDP/TCP DNS on port 53. DoH/DoT are out of scope. Resolver timeout is four seconds with one retry, and results are independent. See D-03 in `architecture/technology.md` for sources and detail.
 
 ---
 

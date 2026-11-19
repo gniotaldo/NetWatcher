@@ -2,10 +2,15 @@ use crate::app::AppPage;
 use crate::shared::models::FeatureStatus;
 use eframe::egui;
 
-pub(crate) fn show(ui: &mut egui::Ui, ping_status: FeatureStatus, speed_status: FeatureStatus) {
+pub(crate) fn show(
+    ui: &mut egui::Ui,
+    ping_status: FeatureStatus,
+    speed_status: FeatureStatus,
+    dns_status: FeatureStatus,
+) {
     ui.heading("Network overview");
     ui.label(
-        "Ping Monitor and Speed Test are available. DNS and Traffic Analyzer are planned for later tasks.",
+        "Ping Monitor, Speed Test, and DNS Analyzer are available. Traffic Analyzer is planned for a later task.",
     );
     ui.add_space(16.0);
     ui.separator();
@@ -18,6 +23,7 @@ pub(crate) fn show(ui: &mut egui::Ui, ping_status: FeatureStatus, speed_status: 
             let status = match page {
                 AppPage::PingMonitor => ping_status,
                 AppPage::SpeedTest => speed_status,
+                AppPage::DnsAnalyzer => dns_status,
                 _ => FeatureStatus::Planned,
             };
             columns[index % 2].group(|ui| {

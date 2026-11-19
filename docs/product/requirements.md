@@ -87,6 +87,8 @@ Required behavior:
 
 T-006 defines how the system resolver is represented on Windows and how DNS-over-UDP/TCP or encrypted resolver transports are handled. Do not imply encrypted DNS support unless implemented and tested.
 
+T-006 uses Windows-configured DNS server addresses read from the system configuration. Queries to Windows-configured, public, and custom servers use plaintext DNS over UDP/TCP port 53; TCP is used for DNS responses that require it. DNS-over-HTTPS and DNS-over-TLS are not implemented. The system row does not claim to apply Windows NRPT, VPN split-DNS, or Windows-managed encrypted DNS policies.
+
 ### 4.4 Traffic Analyzer — later milestone
 
 Show active TCP connections and UDP endpoints with process attribution where Windows exposes it.

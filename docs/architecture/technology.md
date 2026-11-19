@@ -31,7 +31,7 @@ The Rust 2024 edition is stable. `eframe` 0.37 requires Rust 1.95 and supports n
 | `futures-util` 0.3.31 | Split WebSocket stream/sink and async send/receive | Added in T-005 for the duplex WebSocket API |
 | `serde` / `serde_json` | Deserialize Locate v2 endpoint responses | Added in T-005; no local config or persistence format is introduced |
 | `bytes` 1.11.0 | Share the fixed upload payload buffer across WebSocket frames without per-frame copies | Added in T-005; payload is generated once per session and not retained after it ends |
-| `hickory-resolver` | DNS queries and resolver configuration | T-006, after Windows resolver and transport behavior is specified |
+| `hickory-resolver` 0.26.3 | Async DNS queries; Windows registry system resolver config; UDP/TCP transport | Added in T-006 with only `system-config` and `tokio`; DoH/DoT and their TLS dependencies stay disabled |
 | `windows` crate | Windows API bindings, including best-route lookup for the default gateway | Added in T-003 with narrow application IP Helper features; `ping-async` enables the additional Windows APIs it requires |
 | `serde` | Serialization/deserialization | Only when a real config/protocol needs it; no settings file is planned yet |
 | `tracing` | Structured diagnostics | When the app has background engines and a defined log policy |
@@ -62,9 +62,15 @@ The provider decision is resolved. T-005 uses a narrow mockable provider interfa
 
 Research checked 2026-11-19. Primary references: [NDT7 protocol](https://github.com/m-lab/ndt-server/blob/main/spec/ndt7-protocol.md), [M-Lab rate limits](https://www.measurementlab.net/kb/test-rate-limits/), [M-Lab developer guidance and availability SLO](https://www.measurementlab.net/develop/), [M-Lab AUP](https://www.measurementlab.net/aup/), [M-Lab privacy policy](https://www.measurementlab.net/privacy/), [M-Lab NDT dataset](https://www.measurementlab.net/data/ndt/), [official M-Lab Go client and Apache-2.0 license](https://github.com/m-lab/ndt7-client-go), [Cloudflare speed-test engine and methodology](https://github.com/cloudflare/speedtest), [Cloudflare MIT license](https://github.com/cloudflare/speedtest/blob/main/LICENSE), [Cloudflare speed-test privacy disclosure](https://speed.cloudflare.com/), [Cloudflare test overview](https://speed.cloudflare.com/about), and [LibreSpeed source and LGPL-3.0-or-later license](https://github.com/librespeed/speedtest).
 
-### D-03: DNS transport and system resolver behavior (T-006)
+### D-03: DNS transport and system resolver behavior (T-006) — resolved
 
-Specify how Windows' configured resolver is queried, which transports are supported for named public resolvers, how custom resolver addresses are validated, and what the UI says when a selected transport is unavailable. Do not silently switch transports.
+T-006 uses Hickory Resolver 0.26.3 with the `system-config` and `tokio` features. The system/ISP row reads the configured server list from the Windows registry and sends DNS queries directly to those addresses. It does not call the Windows DNS Client API and therefore does not promise to reproduce NRPT, VPN split-DNS, or Windows-managed DoH policies. The UI labels it `Windows configured DNS` and discloses this limitation.
+
+Google Public DNS uses `8.8.8.8` and `8.8.4.4`; Cloudflare uses `1.1.1.1` and `1.0.0.1`; Quad9 uses `9.9.9.9` and `149.112.112.112`. Each named resolver is configured for plaintext DNS over UDP/TCP on port 53. Hickory handles standard DNS UDP response truncation by retrying over TCP; no silent switch to DoH/DoT or another provider is performed. The UI says queries are unencrypted and may be blocked by the local network.
+
+The custom resolver accepts one IPv4 or IPv6 literal only, uses port 53, and rejects unspecified/multicast addresses. It does not resolve a user-supplied resolver hostname, preventing recursive dependency on the feature being tested. Each resolver is queried independently with a four-second resolver timeout and one retry; cancellation stops all in-flight queries. Response timing includes resolver work and local scheduling, and a newly built resolver per request avoids stale cache results.
+
+This choice favors comparable direct plaintext queries and a small dependency feature set. It does not claim equivalent behavior to the Windows DNS Client for policy-routed or encrypted system queries. Primary references: [Hickory system resolver configuration](https://docs.rs/hickory-resolver/0.26.3/hickory_resolver/struct.TokioResolver.html), [Google Public DNS addresses](https://developers.google.com/speed/public-dns/docs/using), [Cloudflare resolver addresses](https://developers.cloudflare.com/1.1.1.1/infrastructure/network-operators/), and [Quad9 service addresses](https://docs.quad9.net/services/).
 
 ### D-04: Per-process traffic accounting (T-008)
 
