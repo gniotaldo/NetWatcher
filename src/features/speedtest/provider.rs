@@ -305,9 +305,26 @@ async fn connect_websocket(
                     ));
                 }
             }
+            Ok(Err(tokio_tungstenite::tungstenite::Error::Tls(error))) => {
+                return Err(TransferError::Failed(format!(
+                    "TLS negotiation with the M-Lab test server failed: {error}"
+                )));
+            }
+            Ok(Err(tokio_tungstenite::tungstenite::Error::Http(response))) => {
+                return Err(TransferError::Failed(format!(
+                    "The M-Lab test server rejected the WebSocket handshake (HTTP {}).",
+                    response.status()
+                )));
+            }
+            Ok(Err(tokio_tungstenite::tungstenite::Error::Io(error))) => {
+                return Err(TransferError::Failed(format!(
+                    "Could not open the M-Lab WebSocket connection ({:?}).",
+                    error.kind()
+                )));
+            }
             Ok(Err(_)) => {
                 return Err(TransferError::Failed(
-                    "Could not connect to the M-Lab test server (TLS/WebSocket error).".to_owned(),
+                    "The M-Lab WebSocket handshake failed.".to_owned(),
                 ));
             }
             Err(_) => {
