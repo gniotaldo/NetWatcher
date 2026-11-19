@@ -275,6 +275,8 @@ Determine whether ETW or Windows Filtering Platform can provide reliable per-pro
 
 Validate aggregation with synthetic event fixtures and measure the selected adapter on Windows. Any performance/privilege requirement is recorded in user-facing docs before enabling the feature by default.
 
+**T-008 investigation and decision (2026-11-19):** ETW TCP/IP and UDP/IP kernel events include PID and size fields, but the required NT Kernel Logger session is administrator-controlled; event loss and payload byte semantics remain unvalidated. WFP ALE exposes application/flow identity at connection setup; per-packet byte accounting at lower layers requires a kernel callout driver. The initial recommendation was a bounded ETW spike, not a production selection. It could not be run in the current medium-integrity session on Windows 11 IoT Enterprise LTSC build 26100: Windows Performance Recorder failed to enable system performance profiling (`0xC5585011`). No controlled traffic, attribution, loss, or overhead measurements were obtained. The owner chose to defer per-process byte counters for this release and proceed to T-009. No approach is selected; T-007 endpoint metadata remains and the UI makes no byte-total claim. Reconsider only in a future task with elevated controlled validation and an explicit product decision. See D-04 in `architecture/technology.md` for sources and the comparison.
+
 ---
 
 ## T-009 — Stabilization and release readiness

@@ -101,7 +101,7 @@ Required behavior:
 - Refresh data without blocking the UI and make refresh/stale/error states visible.
 - Treat per-process upload/download byte counters as a separate capability from connection enumeration.
 
-Windows IP Helper connection tables can provide connection information but do not provide reliable per-process byte totals. Per-process transfer accounting requires a separately designed ETW or Windows Filtering Platform integration. T-008 is explicitly a discovery/implementation gate; do not infer byte counts from connection rows.
+Windows IP Helper connection tables can provide connection information but do not provide reliable per-process byte totals. Per-process transfer accounting requires a separately designed ETW or Windows Filtering Platform integration. T-008 deferred that capability for this release because elevated validation was unavailable; do not infer byte counts from connection rows. Any future attempt requires controlled Windows validation and a separate product decision.
 
 T-007 presents a point-in-time snapshot from Windows IP Helper, with manual refresh. Data becomes visibly stale after 30 seconds without another refresh. Process names come from limited-information process image queries and may be unavailable when a process exits or access is denied. Partial table failures are shown alongside rows from tables that were read successfully.
 
