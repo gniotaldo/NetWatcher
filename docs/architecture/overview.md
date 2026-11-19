@@ -97,6 +97,8 @@ T-003 implements this contract with a feature-owned Tokio runtime created when m
 - Store graph samples and rolling statistics in bounded in-memory buffers. Define limits per feature when its task fixes sample cadence and display window.
 - Keep target lists and simple view state in memory for the initial release unless a later approved task defines settings persistence.
 - T-003 limits Ping Monitor to 16 session targets and retains at most 60 outcomes per target.
+- T-005 gives Speed Test a feature-owned Tokio runtime, a bounded 64-event channel, one cancellable session at a time, and a mockable provider interface. The M-Lab adapter performs Locate and a single NDT7 WebSocket/TLS stream off the UI thread. It retains at most 64 throughput and loaded-latency samples, counts binary application payload without keeping transfer buffers, and stops the loaded ICMP worker when the stream ends or is cancelled.
+- T-005 samples aggregate binary byte totals every 200 ms and calculates throughput from the five-second rolling window. It measures baseline latency with three ICMP probes to the selected server and loaded latency at approximately one-second intervals. Consent is required before the engine can make a Locate request.
 - Do not retain response bodies or transferred test payloads beyond what is needed to count bytes and update the rolling rate.
 
 ## 5. Windows integration

@@ -71,6 +71,8 @@ Required behavior:
 
 M-Lab NDT7 is the approved service contract for T-005. The owner approved bounded tests (normally up to ten seconds per direction), treating Resume as a new test session, and an informed-consent step before connecting because M-Lab publishes measurement data with the user's public IP. Tests are explicitly user-initiated; no scheduled or unattended measurements are allowed. M-Lab may return no capacity or end a test early; the UI must show these states and must not silently switch providers. See D-02 in `architecture/technology.md` for the comparison, service limits, and source links.
 
+T-005 measurement details: throughput uses application-level binary payload bytes only, excluding WebSocket/TLS overhead, over the latest five-second sample window; the displayed total counts all application payload bytes transferred in the current session. Baseline latency is the arithmetic mean of successful ICMP replies from three probes to the selected test server before opening the transfer. Loaded latency is the arithmetic mean of successful ICMP replies sent approximately once per second during transfer. Failed probes are omitted; if none succeed, latency is unavailable rather than zero. The graph and latency sample buffers are bounded in memory, and transfer payloads are not retained after counting.
+
 ### 4.3 DNS Analyzer — later milestone
 
 Query a user-specified domain through multiple DNS resolvers and compare the results.
