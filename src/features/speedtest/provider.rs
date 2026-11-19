@@ -18,7 +18,11 @@ use super::models::{ICMP_TIMEOUT, MAX_SESSION_DURATION, TransferDirection};
 
 const LOCATE_URL: &str = "https://locate.measurementlab.net/v2/nearest/ndt/ndt7";
 const WEBSOCKET_PROTOCOL: &str = "net.measurementlab.ndt.v7";
-const USER_AGENT: &str = concat!("NetWatcher/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!(
+    "NetWatcher/",
+    env!("CARGO_PKG_VERSION"),
+    " ndt7-client-rust"
+);
 const UPLOAD_MESSAGE_BYTES: usize = 1 << 20;
 const UPLOAD_CADENCE: Duration = Duration::from_millis(1);
 const UI_UPDATE_CADENCE: Duration = Duration::from_millis(200);
@@ -107,12 +111,29 @@ fn select_endpoints(locate: LocateResponse) -> Result<ProviderEndpoints, Transfe
         .ok()
         .and_then(|url| url.host_str().map(str::to_owned))
         .ok_or_else(|| TransferError::Failed("Locate returned an invalid test URL.".to_owned()))?;
+    let download_url = add_client_metadata(&download_url)?;
+    let upload_url = add_client_metadata(&upload_url)?;
 
     Ok(ProviderEndpoints {
         download_url,
         upload_url,
         server_host: host,
     })
+}
+
+fn add_client_metadata(value: &str) -> Result<String, TransferError> {
+    let mut url = reqwest::Url::parse(value)
+        .map_err(|_| TransferError::Failed("Locate returned an invalid test URL.".to_owned()))?;
+    {
+        let mut query = url.query_pairs_mut();
+        query.append_pair("client_name", "NetWatcher");
+        query.append_pair("client_version", env!("CARGO_PKG_VERSION"));
+        query.append_pair("client_os", std::env::consts::OS);
+        query.append_pair("client_arch", std::env::consts::ARCH);
+        query.append_pair("client_library_name", "NetWatcher");
+        query.append_pair("client_library_version", env!("CARGO_PKG_VERSION"));
+    }
+    Ok(url.into())
 }
 
 fn is_ndt_url(value: &str, expected_path: &str) -> bool {
@@ -464,5 +485,12 @@ mod tests {
         assert!(endpoints.download_url.starts_with("wss://"));
         assert!(endpoints.upload_url.starts_with("wss://"));
         assert!(!endpoints.download_url.contains("insecure"));
+        let download_url = reqwest::Url::parse(&endpoints.download_url).unwrap();
+        let query = download_url.query_pairs().collect::<HashMap<_, _>>();
+        assert!(query.contains_key("access_token"));
+        assert_eq!(
+            query.get("client_name").map(|value| value.as_ref()),
+            Some("NetWatcher")
+        );
     }
 }
