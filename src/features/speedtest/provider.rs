@@ -223,12 +223,12 @@ async fn transfer_loop(
         tokio::select! {
             biased;
             _ = wait_cancelled(&mut cancel) => {
-                let _ = sink.send(Message::Close(None)).await;
                 send_event(&events, SpeedEvent::Progress { elapsed: started.elapsed(), total_bytes }).await?;
+                let _ = time::timeout(Duration::from_millis(500), sink.send(Message::Close(None))).await;
                 return Err(TransferError::Cancelled);
             }
             _ = time::sleep_until(started + MAX_SESSION_DURATION) => {
-                let _ = sink.send(Message::Close(None)).await;
+                let _ = time::timeout(Duration::from_millis(500), sink.send(Message::Close(None))).await;
                 return Err(TransferError::Failed("The NDT7 server did not end the bounded test in time.".to_owned()));
             }
             _ = update_tick.tick() => {
