@@ -4,7 +4,7 @@ This directory is the tracked source of truth for the product plan and the instr
 
 ## Current status
 
-The repository is an empty Rust project apart from its initial GitHub README. The first planned engineering task is **T-001: repository and Rust scaffold**. It creates the Cargo package, lockfile, project skeleton, CI, and contributor/agent workflow. It has no network-monitoring behavior and does not yet add a GUI runtime. The later roadmap covers the complete application described by the product requirements.
+T-001 (repository scaffold) and T-002 (desktop shell) are merged. T-003 adds the Ping Monitor with bounded, in-memory samples and Windows ICMP support; the later roadmap covers the remaining analyzers described by the product requirements.
 
 ## Reading order
 

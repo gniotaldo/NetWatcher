@@ -2,9 +2,11 @@ use crate::app::AppPage;
 use crate::shared::models::FeatureStatus;
 use eframe::egui;
 
-pub(crate) fn show(ui: &mut egui::Ui) {
+pub(crate) fn show(ui: &mut egui::Ui, ping_status: FeatureStatus) {
     ui.heading("Network overview");
-    ui.label("NetWatcher desktop shell is ready. Network analyzers are planned for later tasks.");
+    ui.label(
+        "Ping Monitor is available. The remaining network analyzers are planned for later tasks.",
+    );
     ui.add_space(16.0);
     ui.separator();
     ui.add_space(12.0);
@@ -13,11 +15,16 @@ pub(crate) fn show(ui: &mut egui::Ui) {
 
     ui.columns(2, |columns| {
         for (index, page) in AppPage::FEATURES.into_iter().enumerate() {
+            let status = if page == AppPage::PingMonitor {
+                ping_status
+            } else {
+                FeatureStatus::Planned
+            };
             columns[index % 2].group(|ui| {
                 ui.heading(page.title());
                 ui.label(page.summary());
                 ui.add_space(4.0);
-                ui.weak(FeatureStatus::Planned.label());
+                ui.weak(status.label());
             });
         }
     });

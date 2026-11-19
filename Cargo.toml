@@ -13,3 +13,18 @@ eframe = { version = "0.37.0", default-features = false, features = [
     "glow",
     "links",
 ] }
+egui_plot = "0.38.0"
+ping-async = "1.0.2"
+tokio = { version = "1.49.0", default-features = false, features = [
+    "macros",
+    "rt-multi-thread",
+    "sync",
+    "time",
+] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", default-features = false, features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+] }

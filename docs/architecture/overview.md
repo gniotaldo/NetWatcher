@@ -89,16 +89,20 @@ flowchart LR
 - A feature must provide an explicit stop/cancel path. Closing a view or stopping a test must not block the UI while work is being joined.
 - Errors are scoped to the owning feature/target. One failed host or resolver must not terminate another target's work.
 
+T-003 implements this contract with a feature-owned Tokio runtime created when monitoring starts, one async worker per target, and a bounded event channel of 256 items. Workers await channel capacity and select cancellation while waiting for the next probe, resolving a target, or publishing an event, so a slow UI applies back-pressure without an unbounded queue. Each target has at most one outstanding probe; an in-flight ICMP request is allowed to finish within its one-second timeout before its worker stops. Events carry wall-clock occurrence time and a monotonic instant; the former supports display and the latter supports stale checks. Hostname resolution runs on Tokio's blocking pool and may complete independently after its monitoring worker is cancelled. The UI drains available events without waiting.
+
 ## 4. State and memory
 
 - Persist no measurement history in the first planned release.
 - Store graph samples and rolling statistics in bounded in-memory buffers. Define limits per feature when its task fixes sample cadence and display window.
 - Keep target lists and simple view state in memory for the initial release unless a later approved task defines settings persistence.
+- T-003 limits Ping Monitor to 16 session targets and retains at most 60 outcomes per target.
 - Do not retain response bodies or transferred test payloads beyond what is needed to count bytes and update the rolling rate.
 
 ## 5. Windows integration
 
 - Windows is the product target; Windows-specific behavior belongs behind `platform/windows/` adapters.
+- T-003 uses the `ping-async` adapter for IPv4/IPv6 ICMP requests and Windows IP Helper route lookup for the default gateway. Hostname resolution and route discovery run off the UI thread.
 - Document API limitations, permissions, and failure mappings at the adapter boundary.
 - Process names can be unavailable because a process exits during enumeration or access is denied. Preserve the PID/connection row where possible and expose an unavailable-name state.
 - Traffic enumeration and per-process byte accounting are separate adapters and separate acceptance criteria.

@@ -43,6 +43,19 @@ Required behavior:
 
 T-003 must define and test the calculation window and jitter formula before presenting the metrics as authoritative. These calculations must be consistent across the cards and chart.
 
+T-003 measurement semantics:
+
+- Start probes at a nominal one-second interval per target. Allow at most one outstanding probe per target; skip a missed interval instead of queuing probes.
+- Use a one-second ICMP reply timeout.
+- Retain the last 60 completed probe outcomes per target (approximately one minute at the nominal cadence). This fixed sample count bounds metric and chart memory.
+- Calculate current RTT from the latest outcome only when it succeeded. Calculate minimum, maximum, and arithmetic mean from successful RTTs in the retained window. If there are no successful RTTs, show these values as unavailable.
+- Calculate jitter as the arithmetic mean of absolute RTT differences for adjacent outcomes in the retained window when both outcomes succeeded. A timeout, unreachable result, or error breaks the pair; fewer than two adjacent successes means jitter is unavailable.
+- Calculate packet loss as `(timeouts + unreachable outcomes) / (successes + timeouts + unreachable outcomes)` in the retained window. Exclude local send/setup errors from the denominator and show them as errors.
+- Show a timeout or unreachable result in place of current RTT after a failed probe; never carry an earlier successful RTT forward as current. Rolling summaries and the graph may retain earlier successes until they leave the outcome window. Mark a successful result stale if no newer outcome arrives within three nominal intervals.
+- Probe a hostname's first address returned by the Windows system resolver for the session. Do not silently switch to another address after a failure.
+- Include a `Default gateway` target discovered from the best IPv4 route to `1.1.1.1`. If route lookup fails or yields no next hop, show that target as unavailable and continue with the other targets; never substitute another host.
+- Limit the session to 16 targets. Keep target definitions and the last 60 outcomes in memory only.
+
 ### 4.2 Speed Test — MVP
 
 Provide Download and Upload modes. A test has no forced duration and remains active until the user stops it or an error occurs.
